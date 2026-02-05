@@ -77,3 +77,10 @@ export const TerminalIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <line x1="12" y1="19" x2="20" y2="19"></line>
   </svg>
 );
+
+export const BookOpenIcon = (props: React.SVGProps<SVGSVGElement>) => (
+  <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M2 3h6a4 4 0 0 1 4 4v14a4 4 0 0 0-4-4H2z"></path>
+    <path d="M22 3h-6a4 4 0 0 0-4 4v14a4 4 0 0 1 4-4h6z"></path>
+  </svg>
+);

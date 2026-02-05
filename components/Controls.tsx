@@ -9,7 +9,8 @@ import {
   ImportIcon, 
   ClearIcon, 
   AiIcon, 
-  PlayIcon 
+  PlayIcon,
+  BookOpenIcon
 } from './Icons';
 
 interface ControlsProps {
@@ -20,7 +21,9 @@ interface ControlsProps {
   onImport: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onClearAll: () => void;
   onExplainCode: () => void;
+  onCritiqueCode: () => void;
   onRunCode: () => void;
+  onOpenLessons: () => void;
   isLoadingAi: boolean;
   isExecuting: boolean;
   isPyodideReady: boolean;
@@ -28,96 +31,52 @@ interface ControlsProps {
 }
 
 const ControlButton = ({ children, onClick, className, disabled, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { children: React.ReactNode, className?: string }) => {
-    const baseClasses = "flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-md bg-white/10 text-[var(--text-color)] hover:bg-white/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
-    
+    const baseClasses = "flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-md bg-white/10 text-[var(--text-color)] hover:bg-white/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap";
     return (
-        <button
-            onClick={onClick}
-            className={`${baseClasses} ${className || ''}`}
-            disabled={disabled}
-            {...props}
-        >
+        <button onClick={onClick} className={`${baseClasses} ${className || ''}`} disabled={disabled} {...props}>
             {children}
         </button>
     );
 };
 
-
 export const Controls: React.FC<ControlsProps> = ({
-  isCodeVisible,
-  onToggleCodeView,
-  onCycleTheme,
-  onExport,
-  onImport,
-  onClearAll,
-  onExplainCode,
-  onRunCode,
-  isLoadingAi,
-  isExecuting,
-  isPyodideReady,
-  isConfirmingClear,
+  isCodeVisible, onToggleCodeView, onCycleTheme, onExport, onImport, onClearAll, onExplainCode, onCritiqueCode, onRunCode, onOpenLessons, isLoadingAi, isExecuting, isPyodideReady, isConfirmingClear,
 }) => {
     const importInputRef = useRef<HTMLInputElement>(null);
-
-    const handleImportClick = () => {
-        importInputRef.current?.click();
-    };
-
   return (
     <div className="flex flex-wrap items-center gap-2 p-2 bg-[var(--toolbox-bg)] border-b border-[var(--border-color)] shadow-md z-40">
       <div className="flex items-center mr-4">
-        <div className="w-8 h-8 bg-sky-500 rounded-lg flex items-center justify-center text-white mr-2 shadow-sm">
-           <CodeIcon className="w-5 h-5" />
-        </div>
-        <h1 className="text-lg font-bold text-[var(--text-color)] hidden sm:block">BlocklyPython AI</h1>
+        <div className="w-8 h-8 bg-purple-600 rounded-lg flex items-center justify-center text-white mr-2 shadow-sm font-black italic">AL</div>
+        <h1 className="text-lg font-bold text-[var(--text-color)] hidden sm:block">Architect Logic</h1>
       </div>
 
-      <div className="h-6 w-px bg-[var(--border-color)] mx-1"></div>
-
-      <ControlButton 
-        onClick={onRunCode} 
-        disabled={isExecuting || !isPyodideReady}
-        className="bg-green-600 hover:bg-green-700 text-white border-b-4 border-green-800 active:border-b-0 active:translate-y-px"
-      >
-        {isExecuting ? (
-          <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-        ) : (
-          <PlayIcon className="w-4 h-4 fill-current" />
-        )}
-        {!isPyodideReady ? 'Loading Runtime...' : 'Run'}
+      <ControlButton onClick={onRunCode} disabled={isExecuting || !isPyodideReady} className="bg-green-600 hover:bg-green-700 text-white shadow-lg shadow-green-900/20">
+        {isExecuting ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div> : <PlayIcon className="w-4 h-4 fill-current" />}
+        Run
       </ControlButton>
 
-      <ControlButton onClick={onToggleCodeView}>
-        {isCodeVisible ? <BlocksIcon className="w-4 h-4" /> : <CodeIcon className="w-4 h-4" />}
-        {isCodeVisible ? 'Blocks' : 'Code'}
-      </ControlButton>
+      <ControlButton onClick={onOpenLessons} className="text-sky-400"><BookOpenIcon className="w-4 h-4" />Pathways</ControlButton>
+      <ControlButton onClick={onToggleCodeView}>{isCodeVisible ? <BlocksIcon className="w-4 h-4" /> : <CodeIcon className="w-4 h-4" />}Toggle UI</ControlButton>
       
-      <ControlButton onClick={onCycleTheme} title="Change Theme">
-        <ThemeIcon className="w-4 h-4"/>
-      </ControlButton>
-
       <div className="flex-grow"></div>
 
       <div className="flex items-center gap-2">
-        <ControlButton onClick={onExplainCode} disabled={isLoadingAi} className="text-sky-400 border border-sky-400/30">
-          <AiIcon className="w-4 h-4"/>
-          {isLoadingAi ? 'Thinking...' : 'Explain'}
+        <ControlButton onClick={onCritiqueCode} disabled={isLoadingAi} className="bg-purple-600/20 text-purple-400 border border-purple-400/30 hover:bg-purple-600/40">
+           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+           Architect Critique
         </ControlButton>
+        
+        <ControlButton onClick={onExplainCode} disabled={isLoadingAi} className="text-indigo-400 border border-indigo-400/30">
+          <AiIcon className="w-4 h-4"/>Logic Insight
+        </ControlButton>
+        
+        <div className="w-px h-6 bg-white/10 mx-2" />
         
         <ControlButton onClick={onExport} title="Save Project"><ExportIcon className="w-4 h-4" /></ControlButton>
-        <ControlButton onClick={handleImportClick} title="Load Project"><ImportIcon className="w-4 h-4" /></ControlButton>
+        <ControlButton onClick={() => importInputRef.current?.click()} title="Load Project"><ImportIcon className="w-4 h-4" /></ControlButton>
         <input type="file" accept=".json" ref={importInputRef} onChange={onImport} className="hidden" />
-        
-        <ControlButton 
-          onClick={onClearAll} 
-          className={isConfirmingClear 
-              ? "bg-red-700 text-white hover:bg-red-800" 
-              : "text-red-400 hover:text-red-500 hover:bg-red-500/10"
-          }
-          >
-          <ClearIcon className="w-4 h-4"/>
-          {isConfirmingClear ? 'Confirm?' : ''}
-        </ControlButton>
+        <ControlButton onClick={onCycleTheme} title="Switch Theme"><ThemeIcon className="w-4 h-4"/></ControlButton>
+        <ControlButton onClick={onClearAll} className="text-red-400 hover:bg-red-500/10" title="Reset Workspace"><ClearIcon className="w-4 h-4"/></ControlButton>
       </div>
     </div>
   );

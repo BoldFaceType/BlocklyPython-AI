@@ -11,6 +11,24 @@ export enum BlockCategory {
   UTILITY = 'Utility',
 }
 
+export enum Skill {
+  SYNTAX = 'Syntax',
+  LOGIC = 'Logic',
+  DATA_TYPES = 'Data Types',
+  I_O = 'Input/Output',
+  CONTROL_FLOW = 'Control Flow',
+  FUNCTIONS = 'Functions',
+  ALGORITHMS = 'Algorithms',
+  DEBUGGING = 'Debugging'
+}
+
+export interface QuizQuestion {
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
 export interface InputDefinition {
   name: string;
   type: 'text' | 'number' | 'select';
@@ -44,8 +62,8 @@ export interface BlockDefinition {
 export interface WorkspaceBlock {
   id: string;
   type: string;
-  x?: number; // Optional: only for top-level blocks
-  y?: number; // Optional: only for top-level blocks
+  x?: number;
+  y?: number;
   inputValues: { [key: string]: string };
   inputBlocks: { [key: string]: WorkspaceBlock | undefined };
   children: { [areaName: string]: WorkspaceBlock[] };
@@ -54,8 +72,44 @@ export interface WorkspaceBlock {
 
 export type Theme = 'light' | 'vscode-dark' | 'monokai' | 'dracula';
 
+export interface UserProgress {
+  completedLessonIds: string[];
+  lastAccessed: { [lessonId: string]: string }; // ISO string
+  skillPoints: { [key in Skill]?: number };
+}
+
 export interface ProjectData {
   blocks: WorkspaceBlock[];
   theme: Theme;
   timestamp: string;
+}
+
+export interface Lesson {
+  id: string;
+  title: string;
+  difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
+  description: string;
+  objective: string;
+  hint: string;
+  initialBlocks: WorkspaceBlock[];
+  
+  pedagogy: {
+    skills: Skill[];
+    learningOutcomes: string[];
+    commonPitfalls?: string[];
+    estimatedMinutes: number;
+  };
+
+  metrics: {
+    targetBlockCount: number;
+    idealLoC: number;
+  };
+
+  quiz?: QuizQuestion;
+
+  validation?: {
+    expectedOutput?: string;
+    codeContains?: string;
+    regex?: string;
+  };
 }

@@ -1,7 +1,120 @@
 
-import { BlockDefinition, BlockCategory } from './types';
+import { BlockDefinition, BlockCategory, Lesson, Skill } from './types';
 
 export const THEMES = ['light', 'vscode-dark', 'monokai', 'dracula'];
+
+export const LESSONS: Lesson[] = [
+  {
+    id: 'hello-world',
+    title: 'Hello, Python!',
+    difficulty: 'Beginner',
+    description: 'Learn how to make your computer speak.',
+    objective: 'Use a "print" block to say "Hello, AI!".',
+    hint: 'Drag the "print" block from the IO category and type "Hello, AI!" in the value field.',
+    initialBlocks: [],
+    pedagogy: {
+      skills: [Skill.I_O, Skill.SYNTAX],
+      learningOutcomes: [
+        'Understand the print() function',
+        'Learn how strings are represented in Python'
+      ],
+      estimatedMinutes: 3,
+      commonPitfalls: ['Forgetting quotes around text']
+    },
+    metrics: {
+      targetBlockCount: 1,
+      idealLoC: 1
+    },
+    quiz: {
+      question: "What happens if you remove the quotes from print(\"Hello\")?",
+      options: [
+        "Python treats Hello as a variable name",
+        "It still prints the word Hello",
+        "The computer turns off",
+        "Nothing, it's optional"
+      ],
+      correctIndex: 0,
+      explanation: "Quotes tell Python that the text inside is a literal 'String'. Without them, Python looks for a variable named Hello."
+    },
+    validation: {
+      expectedOutput: 'Hello, AI!',
+      regex: 'print\\s*\\(\\s*["\']Hello,\\s*AI!["\']\\s*\\)'
+    }
+  },
+  {
+    id: 'variables-intro',
+    title: 'Stored Secrets',
+    difficulty: 'Beginner',
+    description: 'Variables are boxes that store data for later.',
+    objective: 'Create a variable named "score" and set it to 100.',
+    hint: 'Use the "variable" block in the Variables category. Set name to "score" and value to "100".',
+    initialBlocks: [],
+    pedagogy: {
+      skills: [Skill.DATA_TYPES, Skill.SYNTAX],
+      learningOutcomes: [
+        'Understand variable assignment',
+        'Learn naming conventions for Python variables'
+      ],
+      estimatedMinutes: 5,
+      commonPitfalls: ['Starting variable names with numbers']
+    },
+    quiz: {
+      question: "Which of these is a valid variable name in Python?",
+      options: [
+        "1st_place",
+        "score-value",
+        "player_score",
+        "class"
+      ],
+      correctIndex: 2,
+      explanation: "Variable names must start with a letter or underscore, and can only contain alphanumeric characters and underscores."
+    },
+    metrics: {
+      targetBlockCount: 1,
+      idealLoC: 1
+    },
+    validation: {
+      regex: 'score\\s*=\\s*100'
+    }
+  },
+  {
+    id: 'loops-counter',
+    title: 'Repeating Yourself',
+    difficulty: 'Intermediate',
+    description: 'Loops help you do things multiple times automatically.',
+    objective: 'Create a loop that prints "Coding is fun" 5 times.',
+    hint: 'Use a "for loop" and the "range(5)" function in the iterable field.',
+    initialBlocks: [],
+    pedagogy: {
+      skills: [Skill.CONTROL_FLOW, Skill.ALGORITHMS],
+      learningOutcomes: [
+        'Understand iteration using for-in loops',
+        'Learn how range() generates sequence of numbers'
+      ],
+      estimatedMinutes: 8,
+      commonPitfalls: ['Off-by-one errors', 'Indentation issues']
+    },
+    quiz: {
+      question: "How many times does range(5) loop?",
+      options: [
+        "4 times",
+        "5 times",
+        "6 times",
+        "Indefinitely"
+      ],
+      correctIndex: 1,
+      explanation: "range(5) starts at 0 and goes up to, but not including, 5 (0, 1, 2, 3, 4), resulting in exactly 5 iterations."
+    },
+    metrics: {
+      targetBlockCount: 2,
+      idealLoC: 2
+    },
+    validation: {
+      expectedOutput: '(Coding is fun\\s*){5}',
+      regex: 'for\\s+\\w+\\s+in\\s+range\\(5\\):'
+    }
+  }
+];
 
 export const BLOCKS: { [key: string]: BlockDefinition } = {
   print: {
