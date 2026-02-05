@@ -26,7 +26,7 @@ const App: React.FC = () => {
   const [theme, setTheme] = useState<Theme>('vscode-dark');
   const [generatedCode, setGeneratedCode] = useState('');
   const [uiState, setUiState] = useState({ code: false, browser: false, modal: false, console: false, zoom: 1 });
-  const [execution, setExecution] = useState({ ready: false, busy: false, out: '', err: '', explaining: false, modalTitle: 'Architect Logic Lab' });
+  const [execution, setExecution] = useState({ ready: false, busy: false, out: '', err: '', explaining: false, modalTitle: 'Architect Lab' });
   const [lesson, setLesson] = useState<{ active: Lesson | null, done: boolean }>({ active: null, done: false });
   const [progress, setProgress] = useState<UserProgress>({ completedLessonIds: [], lastAccessed: {}, skillPoints: {} });
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -110,8 +110,8 @@ const App: React.FC = () => {
         onExport={() => { const blob = new Blob([JSON.stringify({ blocks: allBlocks, theme })], { type: 'application/json' }); window.open(URL.createObjectURL(blob)); }}
         onImport={(e) => { const f = e.target.files?.[0]; if (f) { const r = new FileReader(); r.onload = (ev) => { try { const d = JSON.parse(ev.target?.result as string); setAllBlocks(d.blocks); setTheme(d.theme); } catch(err) { alert('Invalid file format.'); } }; r.readAsText(f); } }}
         onClearAll={() => { if(window.confirm('Wipe workspace and reset progress?')) { setAllBlocks([]); setProgress({ completedLessonIds: [], lastAccessed: {}, skillPoints: {} }); setLesson({ active: null, done: false }); localStorage.removeItem(PROGRESS_KEY); } }}
-        onExplainCode={async () => { setExecution(e => ({ ...e, explaining: true, modalTitle: 'Logic Explanation' })); setUiState(s => ({ ...s, modal: true })); const text = await explainPythonCode(generatedCode); setExecution(e => ({ ...e, explaining: false, out: text })); }} 
-        onCritiqueCode={async () => { setExecution(e => ({ ...e, explaining: true, modalTitle: 'Architectural Critique' })); setUiState(s => ({ ...s, modal: true })); const text = await critiqueLogic(generatedCode); setExecution(e => ({ ...e, explaining: false, out: text })); }}
+        onExplainCode={async () => { setExecution(e => ({ ...e, explaining: true, modalTitle: 'Logic Insight' })); setUiState(s => ({ ...s, modal: true })); const text = await explainPythonCode(generatedCode); setExecution(e => ({ ...e, explaining: false, out: text })); }} 
+        onCritiqueCode={async () => { setExecution(e => ({ ...e, explaining: true, modalTitle: 'Architect Critique' })); setUiState(s => ({ ...s, modal: true })); const text = await critiqueLogic(generatedCode); setExecution(e => ({ ...e, explaining: false, out: text })); }}
         onRunCode={run} onOpenLessons={() => setUiState(s => ({ ...s, browser: true }))}
         isLoadingAi={execution.explaining} isExecuting={execution.busy} isPyodideReady={execution.ready} isConfirmingClear={false}
       />

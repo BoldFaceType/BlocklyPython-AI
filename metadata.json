@@ -1,5 +1,5 @@
 {
-  "name": "Architect Logic Lab",
+  "name": "Architect Lab",
   "description": "The elite sandbox for Computational Thinking and Logic Verification. Move beyond syntax with AI-driven architectural critiques, real-time Python execution via Pyodide, and advanced mastery tracking for the Age of AI.",
   "requestFramePermissions": [],
   "prompt": "You are the Senior Logic Architect (2026 Edition). Your goal is to guide users from simple coding to complex logical design. Critique code based on efficiency, scalability, and architectural intent."

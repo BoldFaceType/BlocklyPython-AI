@@ -46,8 +46,8 @@ export const Controls: React.FC<ControlsProps> = ({
   return (
     <div className="flex flex-wrap items-center gap-2 p-2 bg-[var(--toolbox-bg)] border-b border-[var(--border-color)] shadow-md z-40">
       <div className="flex items-center mr-4">
-        <div className="w-8 h-8 bg-purple-600 rounded-lg flex items-center justify-center text-white mr-2 shadow-sm font-black italic">AL</div>
-        <h1 className="text-lg font-bold text-[var(--text-color)] hidden sm:block">Architect Logic</h1>
+        <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-indigo-700 rounded-lg flex items-center justify-center text-white mr-2 shadow-lg font-black tracking-normal text-sm">AI</div>
+        <h1 className="text-lg font-bold text-[var(--text-color)] hidden sm:block tracking-tight">Architect Lab</h1>
       </div>
 
       <ControlButton onClick={onRunCode} disabled={isExecuting || !isPyodideReady} className="bg-green-600 hover:bg-green-700 text-white shadow-lg shadow-green-900/20">
