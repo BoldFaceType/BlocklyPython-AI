@@ -18,7 +18,7 @@ export const LessonBrowser: React.FC<LessonBrowserProps> = ({
 }) => {
   if (!isOpen) return null;
 
-  const totalPoints = Object.values(skillPoints).reduce((a, b) => a + (b || 0), 0);
+  const totalPoints = Object.values(skillPoints).reduce<number>((a, b) => a + (Number(b) || 0), 0);
   const masteryLevel = Math.floor(totalPoints / 100) + 1;
 
   return (
