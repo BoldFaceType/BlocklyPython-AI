@@ -19,7 +19,9 @@ interface ControlsProps {
   onCycleTheme: () => void;
   onExport: () => void;
   onImport: (event: React.ChangeEvent<HTMLInputElement>) => void;
-  onClearAll: () => void;
+  onClearWorkspace: () => void;
+  onResetProgress: () => void;
+  themeName: string;
   onExplainCode: () => void;
   onCritiqueCode: () => void;
   onRunCode: () => void;
@@ -31,7 +33,7 @@ interface ControlsProps {
 }
 
 const ControlButton = ({ children, onClick, className, disabled, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { children: React.ReactNode, className?: string }) => {
-    const baseClasses = "flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-md bg-white/10 text-[var(--text-color)] hover:bg-white/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap";
+    const baseClasses = "flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-md bg-[var(--surface)] text-[var(--text-color)] hover:bg-[var(--surface-hover)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap";
     return (
         <button onClick={onClick} className={`${baseClasses} ${className || ''}`} disabled={disabled} {...props}>
             {children}
@@ -40,7 +42,7 @@ const ControlButton = ({ children, onClick, className, disabled, ...props }: Rea
 };
 
 export const Controls: React.FC<ControlsProps> = ({
-  isCodeVisible, onToggleCodeView, onCycleTheme, onExport, onImport, onClearAll, onExplainCode, onCritiqueCode, onRunCode, onOpenLessons, isLoadingAi, isExecuting, isPyodideReady, isConfirmingClear,
+  isCodeVisible, onToggleCodeView, onCycleTheme, onExport, onImport, onClearWorkspace, onResetProgress, themeName, onExplainCode, onCritiqueCode, onRunCode, onOpenLessons, isLoadingAi, isExecuting, isPyodideReady, isConfirmingClear,
 }) => {
     const importInputRef = useRef<HTMLInputElement>(null);
   return (
@@ -56,7 +58,7 @@ export const Controls: React.FC<ControlsProps> = ({
       </ControlButton>
 
       <ControlButton onClick={onOpenLessons} className="text-sky-400"><BookOpenIcon className="w-4 h-4" />Pathways</ControlButton>
-      <ControlButton onClick={onToggleCodeView}>{isCodeVisible ? <BlocksIcon className="w-4 h-4" /> : <CodeIcon className="w-4 h-4" />}Toggle UI</ControlButton>
+      <ControlButton onClick={onToggleCodeView} title={isCodeVisible ? "Switch to block editor" : "Switch to generated Python code"}>{isCodeVisible ? <><BlocksIcon className="w-4 h-4" />Blocks</> : <><CodeIcon className="w-4 h-4" />Code</>}</ControlButton>
       
       <div className="flex-grow"></div>
 
@@ -70,13 +72,17 @@ export const Controls: React.FC<ControlsProps> = ({
           <AiIcon className="w-4 h-4"/>Logic Insight
         </ControlButton>
         
-        <div className="w-px h-6 bg-white/10 mx-2" />
+        <div className="w-px h-6 bg-[var(--border-color)] mx-2" />
         
-        <ControlButton onClick={onExport} title="Save Project"><ExportIcon className="w-4 h-4" /></ControlButton>
-        <ControlButton onClick={() => importInputRef.current?.click()} title="Load Project"><ImportIcon className="w-4 h-4" /></ControlButton>
+        <ControlButton onClick={onExport} title="Save project to a .json file"><ExportIcon className="w-4 h-4" /><span className="hidden lg:inline">Save</span></ControlButton>
+        <ControlButton onClick={() => importInputRef.current?.click()} title="Load project from a .json file"><ImportIcon className="w-4 h-4" /><span className="hidden lg:inline">Load</span></ControlButton>
         <input type="file" accept=".json" ref={importInputRef} onChange={onImport} className="hidden" />
-        <ControlButton onClick={onCycleTheme} title="Switch Theme"><ThemeIcon className="w-4 h-4"/></ControlButton>
-        <ControlButton onClick={onClearAll} className="text-red-400 hover:bg-red-500/10" title="Reset Workspace"><ClearIcon className="w-4 h-4"/></ControlButton>
+        <ControlButton onClick={onCycleTheme} title={`Theme: ${themeName} (click for next)`}><ThemeIcon className="w-4 h-4"/><span className="hidden lg:inline">Theme</span></ControlButton>
+        <ControlButton onClick={onClearWorkspace} title="Remove all blocks from the workspace (lesson progress is kept)"><ClearIcon className="w-4 h-4"/><span className="hidden lg:inline">Clear</span></ControlButton>
+
+        <div className="w-px h-6 bg-[var(--border-color)] mx-2" />
+
+        <ControlButton onClick={onResetProgress} className="text-red-400 hover:bg-red-500/10" title="Reset all lesson progress and skill points">Reset progress</ControlButton>
       </div>
     </div>
   );

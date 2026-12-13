@@ -6,6 +6,7 @@
 ![Logo](https://img.shields.io/badge/Architect-Lab-blueviolet?style=for-the-badge)
 ![Python](https://img.shields.io/badge/Python-3.11-blue?style=for-the-badge&logo=python)
 ![Gemini](https://img.shields.io/badge/Gemini-3.0_Pro-orange?style=for-the-badge&logo=google)
+![Version](https://img.shields.io/badge/version-1.1.0-green?style=for-the-badge)
 
 ## 🚀 Features
 
@@ -15,6 +16,8 @@
 - **Senior Architect Critique**: Advanced reasoning from `gemini-3-pro-preview` that scores your code for scalability and edge-case resilience.
 - **The Pathways System**: Curated lessons that track mastery using spaced repetition logic and cognitive load balancing.
 - **Mastery Dashboard**: Track your XP across Syntax, Logic, Algorithms, and Debugging skills.
+- **Flow Lines** *(1.1.0)*: solid grey arrows show **control flow** (run order); dashed, animated amber arrows show **approximate data flow**: from the nearest block above that defines a name to each block that reads it. Quoted text, string/comment blocks, loop variables and function params are ignored; scopes and conditional definitions are not analysed yet (see AST roadmap step 2). Lines follow the grid with rounded corners. A legend sits bottom-left.
+- **AST View** *(1.1.0)*: the Code view has **Python | AST** tabs. The AST is parsed by Python's own `ast` module (via Pyodide) and shown as a foldable tree; `Store` = name assigned, `Load` = name read. Syntax errors show line and column. See [ADR 0001](docs/adr/0001-parse-ast-with-pyodide.md).
 
 ## 🛠️ How To Use
 
@@ -29,20 +32,54 @@
 This project is a high-performance ES module application.
 
 ### Prerequisites
-- An API Key for Google Gemini (configured in your environment as `API_KEY`).
+- Node.js 20+
+- A Google Gemini API key in `.env.local` as `GEMINI_API_KEY=...` (Vite exposes it as `process.env.API_KEY`).
+  Note: without a key the app currently fails to load; any placeholder value lets it run without AI features.
 
 ### Local Development
 ```bash
-# Clone the repository
-git clone https://github.com/your-username/architect-logic-lab.git
-
-# Navigate to the root
-cd architect-logic-lab
-
-# Serve using any static server (e.g., Live Server or Vite)
-npm install -g serve
-serve .
+git clone https://github.com/BoldFaceType/BlocklyPython-AI.git
+cd BlocklyPython-AI
+npm install
+echo "GEMINI_API_KEY=your-key" > .env.local
+npm run dev        # http://localhost:3000
+npm test           # type check + unit tests (node --test, uses the pyodide npm package)
+npm run build      # production build
 ```
+
+## 🗂️ Project Layout
+
+```
+App.tsx                      state, block-to-code generation (string templates), toolbar wiring
+components/                  UI: Workspace, Block, Connectors (flow lines), CodeView (Python | AST), Toolbox, ...
+services/pyodideService.ts   loadPyodide, runPythonCode, parseToAst
+services/astParser.ts        AST script, run in an isolated namespace (Node-testable)
+utils/dataFlow.ts            approximate data-flow edges for the dashed lines
+tests/                       node:test unit tests
+services/geminiService.ts    AI Logic Insight / Architect Critique
+constants.ts                 block definitions, lessons, themes
+docs/adr/                    architecture decision records
+```
+
+## 🔀 Data Flow
+
+```
+blocks (WorkspaceBlock tree)
+   │ genCodeRecursive (templates)
+   ▼
+Python source ──────────────► CodeView: Python tab
+   │ parseToAst (Pyodide ast.parse -> JSON)
+   ├────────────────────────► CodeView: AST tab / SyntaxError banner
+   │ runPythonCode (Pyodide)
+   ▼
+OutputConsole
+```
+
+### AST roadmap
+1. Parse generated code into an AST view *(done, 1.1.0)*
+2. Drive data-flow lines from AST `Store`/`Load` names instead of regex
+3. Build an AST from blocks (replace string templates with typed nodes + printer)
+4. Code-to-blocks import (paste Python, get blocks)
 
 ## 📐 Lessons Schema
 
@@ -74,14 +111,25 @@ The Pathways system is powered by a robust JSON-based schema defined in `types.t
 }
 ```
 
+## 🔒 Deployment & Security Notes
+
+- **Do not deploy a build with a private Gemini key.** Vite inlines `GEMINI_API_KEY` into the browser bundle, so anyone can read it. Use a server-side proxy before any public deployment.
+- **AI responses are rendered as HTML without sanitizing** (`components/AiModal.tsx`). Sanitize (e.g. DOMPurify) before public deployment.
+- Use `npm ci` with the committed `package-lock.json` for reproducible installs.
+
 ## 📸 Screenshots
 
-> [!NOTE]
-> *Replace these placeholders with actual screenshots from your deployment.*
+**Workspace with control-flow and data-flow lines**
 
-- **Workspace**: `![Workspace UI](docs/workspace.png)`
-- **Architect Review**: `![AI Critique](docs/critique.png)`
-- **Pathways**: `![Pathways Browser](docs/pathways.png)`
+![Workspace UI](docs/workspace.png)
+
+**AST view**
+
+![AST view](docs/ast-view.png)
+
+**Pathways**
+
+![Pathways Browser](docs/pathways.png)
 
 ## ⚖️ License
 

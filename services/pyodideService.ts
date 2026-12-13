@@ -1,3 +1,4 @@
+import { parseWithPyodide, AstResult } from './astParser';
 
 declare global {
   interface Window {
@@ -62,4 +63,13 @@ export const runPythonCode = async (code: string): Promise<ExecutionResult> => {
   } catch (err: any) {
     return { stdout, stderr, error: err.message };
   }
+};
+
+// ---------- AST (step 1: parse generated code with Python's own `ast` module) ----------
+
+export type { AstNode, AstResult } from './astParser';
+
+export const parseToAst = async (code: string): Promise<AstResult> => {
+  const instance = await initPyodide();
+  return parseWithPyodide(instance, code);
 };
