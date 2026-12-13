@@ -28,15 +28,15 @@ export const AiModal: React.FC<AiModalProps> = ({ isOpen, onClose, explanation, 
 
     return (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4" onClick={onClose}>
-            <div className="bg-[var(--toolbox-bg)] text-[var(--text-color)] rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col border border-white/10 animate-pop-in" onClick={e => e.stopPropagation()}>
-                <div className="flex justify-between items-center p-6 border-b border-white/5 bg-white/5 rounded-t-2xl">
+            <div className="bg-[var(--toolbox-bg)] text-[var(--text-color)] rounded-2xl shadow-2xl w-full max-w-3xl max-h-[85vh] flex flex-col border border-[var(--border-color)] animate-pop-in" onClick={e => e.stopPropagation()}>
+                <div className="flex justify-between items-center p-6 border-b border-[var(--border-color)] bg-[var(--surface)] rounded-t-2xl">
                     <h2 className="text-2xl font-black tracking-tight flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center">
                             <svg className="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                         </div>
                         {title}
                     </h2>
-                    <button onClick={onClose} className="p-2 rounded-full hover:bg-white/10 transition-colors border border-white/5"><CloseIcon className="w-6 h-6" /></button>
+                    <button onClick={onClose} className="p-2 rounded-full hover:bg-[var(--surface-hover)] transition-colors border border-[var(--border-color)]"><CloseIcon className="w-6 h-6" /></button>
                 </div>
                 <div className="p-8 overflow-y-auto terminal-scroll bg-black/5">
                     {isLoading ? (
@@ -45,10 +45,10 @@ export const AiModal: React.FC<AiModalProps> = ({ isOpen, onClose, explanation, 
                             <p className="text-sm font-bold uppercase tracking-widest animate-pulse opacity-50">Reviewing architecture against 2026 standards...</p>
                         </div>
                     ) : (
-                         <div className="prose prose-invert max-w-none text-white/80 leading-relaxed" dangerouslySetInnerHTML={{ __html: formattedContent }} />
+                         <div className="max-w-none opacity-90 leading-relaxed" dangerouslySetInnerHTML={{ __html: formattedContent }} />
                     )}
                 </div>
-                <div className="p-4 border-t border-white/5 bg-white/5 text-[10px] font-bold uppercase tracking-[0.2em] text-center opacity-30">AI Architect v2.1 • Verification Engine</div>
+                <div className="p-4 border-t border-[var(--border-color)] bg-[var(--surface)] text-[10px] font-bold uppercase tracking-[0.2em] text-center opacity-30">AI Architect v2.1 • Verification Engine</div>
             </div>
         </div>
     );

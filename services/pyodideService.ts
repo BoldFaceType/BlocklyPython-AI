@@ -63,3 +63,48 @@ export const runPythonCode = async (code: string): Promise<ExecutionResult> => {
     return { stdout, stderr, error: err.message };
   }
 };
+
+// ---------- AST (step 1: parse generated code with Python's own `ast` module) ----------
+
+export interface AstNode {
+  _type: string;
+  _line?: number;
+  [field: string]: unknown;
+}
+
+export interface AstResult {
+  tree?: AstNode;
+  error?: { message: string; line?: number; col?: number };
+}
+
+const AST_SCRIPT = `
+import ast, json
+def _conv(n):
+    if isinstance(n, ast.AST):
+        d = {'_type': type(n).__name__}
+        if hasattr(n, 'lineno'):
+            d['_line'] = n.lineno
+        for f, v in ast.iter_fields(n):
+            if f in ('type_comment', 'kind'):
+                continue
+            d[f] = _conv(v)
+        return d
+    if isinstance(n, list):
+        return [_conv(x) for x in n]
+    return n
+try:
+    _out = json.dumps({'tree': _conv(ast.parse(__ast_src))}, default=repr)
+except SyntaxError as e:
+    _out = json.dumps({'error': {'message': e.msg, 'line': e.lineno, 'col': e.offset}})
+_out
+`;
+
+export const parseToAst = async (code: string): Promise<AstResult> => {
+  const instance = await initPyodide();
+  try {
+    instance.globals.set('__ast_src', code); // passed as a value, never spliced into Python source
+    return JSON.parse(instance.runPython(AST_SCRIPT));
+  } catch (err: any) {
+    return { error: { message: err.message } };
+  }
+};

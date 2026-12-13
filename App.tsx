@@ -8,6 +8,7 @@ import { Workspace } from './components/Workspace';
 import { CodeView } from './components/CodeView';
 import { AiModal } from './components/AiModal';
 import { ZoomControls } from './components/ZoomControls';
+import { FlowLegend } from './components/Connectors';
 import { OutputConsole } from './components/OutputConsole';
 import { LessonBrowser } from './components/LessonBrowser';
 import { LessonOverlay } from './components/LessonOverlay';
@@ -106,20 +107,23 @@ const App: React.FC = () => {
     <div className="h-screen w-screen flex flex-col bg-[var(--workspace-bg)] overflow-hidden font-sans select-none">
       <Controls 
         isCodeVisible={uiState.code} onToggleCodeView={() => setUiState(s => ({ ...s, code: !s.code }))}
+        themeName={theme}
         onCycleTheme={() => setTheme(t => THEMES[(THEMES.indexOf(t)+1)%THEMES.length] as Theme)}
-        onExport={() => { const blob = new Blob([JSON.stringify({ blocks: allBlocks, theme })], { type: 'application/json' }); window.open(URL.createObjectURL(blob)); }}
-        onImport={(e) => { const f = e.target.files?.[0]; if (f) { const r = new FileReader(); r.onload = (ev) => { try { const d = JSON.parse(ev.target?.result as string); setAllBlocks(d.blocks); setTheme(d.theme); } catch(err) { alert('Invalid file format.'); } }; r.readAsText(f); } }}
-        onClearAll={() => { if(window.confirm('Wipe workspace and reset progress?')) { setAllBlocks([]); setProgress({ completedLessonIds: [], lastAccessed: {}, skillPoints: {} }); setLesson({ active: null, done: false }); localStorage.removeItem(PROGRESS_KEY); } }}
+        onExport={() => { const blob = new Blob([JSON.stringify({ blocks: allBlocks, theme })], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `architect-lab-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url); }}
+        onImport={(e) => { const f = e.target.files?.[0]; if (f) { const r = new FileReader(); r.onload = (ev) => { try { const d = JSON.parse(ev.target?.result as string); setAllBlocks(d.blocks); if (d.theme) setTheme(d.theme); } catch(err) { alert('Invalid file format.'); } }; r.readAsText(f); e.target.value = ''; } }}
+        onClearWorkspace={() => { if (allBlocks.length && window.confirm('Remove all blocks from the workspace? Lesson progress is kept.')) setAllBlocks([]); }}
+        onResetProgress={() => { if (window.confirm('Reset ALL lesson progress and skill points? This cannot be undone. Your blocks are kept.')) { setProgress({ completedLessonIds: [], lastAccessed: {}, skillPoints: {} }); setLesson({ active: null, done: false }); localStorage.removeItem(PROGRESS_KEY); } }}
         onExplainCode={async () => { setExecution(e => ({ ...e, explaining: true, modalTitle: 'Logic Insight' })); setUiState(s => ({ ...s, modal: true })); const text = await explainPythonCode(generatedCode); setExecution(e => ({ ...e, explaining: false, out: text })); }} 
         onCritiqueCode={async () => { setExecution(e => ({ ...e, explaining: true, modalTitle: 'Architect Critique' })); setUiState(s => ({ ...s, modal: true })); const text = await critiqueLogic(generatedCode); setExecution(e => ({ ...e, explaining: false, out: text })); }}
         onRunCode={run} onOpenLessons={() => setUiState(s => ({ ...s, browser: true }))}
         isLoadingAi={execution.explaining} isExecuting={execution.busy} isPyodideReady={execution.ready} isConfirmingClear={false}
       />
       <main className="flex-1 flex overflow-hidden">
-        <Toolbox onBlockClick={t => setAllBlocks(b => [...b, { id: `b_${Date.now()}`, type: t, x: 100, y: 100, inputValues: {}, inputBlocks: {}, children: {}, validationErrors: {} }])} />
+        <Toolbox onBlockClick={t => setAllBlocks(b => { const n = findTopLevelBlocks(b).length; return [...b, { id: `b_${Date.now()}`, type: t, x: 100 + (n % 5) * 40, y: 100 + n * 60, inputValues: {}, inputBlocks: {}, children: {}, validationErrors: {} }]; })} />
         {uiState.code ? <CodeView code={generatedCode} /> : (
           <div ref={scrollRef} className="flex-1 relative overflow-auto scroll-container" onDrop={handleDrop} onDragOver={e => e.preventDefault()}>
             <Workspace blocks={allBlocks} onUpdatePosition={(id, x, y) => setAllBlocks(b => findAndUpdateBlock(b, id, bl => ({ ...bl, x, y })) || b)} onUpdateValue={(id, k, v) => setAllBlocks(b => findAndUpdateBlock(b, id, bl => ({ ...bl, inputValues: { ...bl.inputValues, [k]: v } })) || b)} onDelete={id => setAllBlocks(b => findAndRemoveBlock(b, id).blocks)} onDropOnBlock={handleDrop} zoom={uiState.zoom} />
+            {allBlocks.length > 0 && <FlowLegend />}
             <ZoomControls zoom={uiState.zoom} onZoomIn={() => setUiState(s => ({ ...s, zoom: Math.min(2, s.zoom + 0.1) }))} onZoomOut={() => setUiState(s => ({ ...s, zoom: Math.max(0.3, s.zoom - 0.1) }))} />
           </div>
         )}

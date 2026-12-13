@@ -34,7 +34,7 @@ const ToolboxBlock: React.FC<{ type: string; onBlockClick: (type: string) => voi
       draggable
       onDragStart={handleDragStart}
       onClick={() => onBlockClick(type)}
-      className={`${blockDef.color} text-white text-base font-medium px-4 py-2 rounded-md cursor-grab active:cursor-grabbing hover:shadow-lg transition-all duration-150 ease-in-out transform hover:-translate-y-0.5 border-l-4 ${blockDef.accent}`}
+      className={`${blockDef.color} text-white text-sm font-medium px-3 py-1.5 rounded-md cursor-grab active:cursor-grabbing hover:shadow-lg transition-all duration-150 ease-in-out transform hover:-translate-y-0.5 border-l-4 ${blockDef.accent}`}
     >
       {blockDef.text}
     </div>
@@ -68,7 +68,7 @@ const ExpressionToolboxBlock: React.FC<{ type: string }> = ({ type }) => {
             draggable
             onDragStart={handleDragStart}
             className={`${blockDef.color} text-white text-xs font-semibold px-2.5 py-1 rounded-full cursor-grab active:cursor-grabbing hover:shadow-md transition-all duration-150 ease-in-out transform hover:-translate-y-px border-2 border-white/20`}
-            title={blockDef.text}
+            title={`${blockDef.text}: drag into a block's input slot`}
         >
             {blockDef.text}
         </div>
@@ -96,7 +96,7 @@ export const Toolbox: React.FC<ToolboxProps> = ({ onBlockClick }) => {
         BlockCategory.UTILITY,
     ];
     
-    const [expandedCategories, setExpandedCategories] = useState(new Set(categoryOrder));
+    const [expandedCategories, setExpandedCategories] = useState(new Set([BlockCategory.IO, BlockCategory.VARIABLES, BlockCategory.CONTROL]));
 
     const toggleCategory = (category: BlockCategory) => {
         setExpandedCategories(prev => {
@@ -111,23 +111,23 @@ export const Toolbox: React.FC<ToolboxProps> = ({ onBlockClick }) => {
     };
 
   return (
-    <div className="w-64 bg-[var(--toolbox-bg)] text-[var(--text-color)] p-4 overflow-y-auto border-r border-[var(--border-color)]">
+    <div className="w-60 shrink-0 bg-[var(--toolbox-bg)] text-[var(--text-color)] p-3 overflow-y-auto border-r border-[var(--border-color)]">
       {categoryOrder.map(category => {
         const isExpanded = expandedCategories.has(category);
         const statementBlocks = groupedBlocks[category]?.filter(type => !BLOCKS[type].isExpression) || [];
         const expressionBlocks = groupedBlocks[category]?.filter(type => BLOCKS[type].isExpression) || [];
 
         return groupedBlocks[category] && (
-          <div key={category} className="mb-4">
+          <div key={category} className="mb-2">
             <button 
                 onClick={() => toggleCategory(category)}
-                className="w-full flex justify-between items-center text-left font-bold text-lg mb-2 text-[var(--text-color)]/80 hover:text-[var(--text-color)] transition-colors p-1 rounded-md hover:bg-white/5"
+                className="w-full flex justify-between items-center text-left font-semibold text-xs uppercase tracking-wide mb-1 text-[var(--text-color)]/80 hover:text-[var(--text-color)] transition-colors p-1 rounded-md hover:bg-white/5"
                 aria-expanded={isExpanded}
                 aria-controls={`category-panel-${category.replace(/\s/g, '-')}`}
             >
-              <span>{category}</span>
+              <span>{category} <span className="font-normal opacity-60">({groupedBlocks[category].length})</span></span>
               <svg 
-                className={`w-5 h-5 transition-transform duration-200 transform ${isExpanded ? 'rotate-90' : ''}`} 
+                className={`w-4 h-4 transition-transform duration-200 transform ${isExpanded ? 'rotate-90' : ''}`} 
                 fill="none" 
                 stroke="currentColor" 
                 viewBox="0 0 24 24" 
@@ -141,17 +141,17 @@ export const Toolbox: React.FC<ToolboxProps> = ({ onBlockClick }) => {
             {isExpanded && (
               <div 
                 id={`category-panel-${category.replace(/\s/g, '-')}`}
-                className="pl-2 border-l-2 border-[var(--border-color)]/30"
+                className="pl-2 mb-2 border-l-2 border-[var(--border-color)]/30"
               >
                 {statementBlocks.length > 0 && (
-                  <div className="grid gap-2">
+                  <div className="grid gap-1.5">
                     {statementBlocks.map(type => (
                       <ToolboxBlock key={type} type={type} onBlockClick={onBlockClick} />
                     ))}
                   </div>
                 )}
                 {expressionBlocks.length > 0 && (
-                  <div className={`flex flex-wrap gap-2 ${statementBlocks.length > 0 ? 'pt-2 mt-2 border-t border-[var(--border-color)]/30' : ''}`}>
+                  <div className={`flex flex-wrap gap-1.5 ${statementBlocks.length > 0 ? 'pt-2 mt-2 border-t border-[var(--border-color)]/30' : ''}`}>
                     {expressionBlocks.map(type => (
                       <ExpressionToolboxBlock key={type} type={type} />
                     ))}
