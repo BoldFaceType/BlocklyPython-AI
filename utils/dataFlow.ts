@@ -48,6 +48,7 @@ export const collectReads = (b: WorkspaceBlock, out = new Set<string>()) => {
   if (!LITERAL_BLOCKS.has(b.type)) {
     Object.entries(b.inputValues || {}).forEach(([k, v]) => {
       if (!v || k === DEFINES[b.type] || (b.type === 'function_def' && k === 'params')) return;
+      if (b.inputBlocks?.[k]) return; // a nested block replaces the typed text in generated code
       let text = v;
       if (b.type === 'f_string') text = (v.match(/\{[^}]*\}/g) || []).join(' '); // only {expr} parts are code
       for (const m of stripStrings(text).matchAll(/(\.?)\b([A-Za-z_]\w*)/g)) if (!m[1]) out.add(m[2]);

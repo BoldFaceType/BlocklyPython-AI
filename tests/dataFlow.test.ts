@@ -56,3 +56,10 @@ test('f-string only reads names inside braces', () => {
   p.inputBlocks = { value: blk('f_string', { content: 'x is {name}' }) } as any;
   assert.deepEqual(computeDataEdges([name, x, p]).map(e => e.name), ['name']);
 });
+
+test('typed text hidden by a nested block is not read', () => {
+  const x = blk('variable', { name: 'x', value: '1' }, 0);
+  const p = blk('print', { value: 'x' }, 100);
+  p.inputBlocks = { value: blk('number', { value: '42' }) } as any;
+  assert.deepEqual(computeDataEdges([x, p]), []);
+});
