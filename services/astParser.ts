@@ -37,7 +37,7 @@ _out
 // Runs in a fresh, throwaway namespace so the learner's globals (from Run) are never touched.
 // The source is passed as a value, never spliced into Python code.
 export const parseWithPyodide = (py: any, code: string): AstResult => {
-  const ns = py.globals.get('dict')();
+  const ns = py.toPy({}); // built by Pyodide, not looked up in (possibly shadowed) learner globals
   try {
     ns.set('__ast_src', code);
     return JSON.parse(py.runPython(AST_SCRIPT, { globals: ns }));

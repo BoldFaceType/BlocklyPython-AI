@@ -36,3 +36,11 @@ test('source is data, not code', () => {
   parseWithPyodide(py, '"""\n__import__("sys"); pwned = True\n"""');
   assert.equal(py.runPython('pwned'), false);
 });
+
+test('still works when the learner shadows builtins like dict and list', () => {
+  py.runPython('dict = 42\nlist = 43\nisinstance = 44');
+  const r = parseWithPyodide(py, 'x = [1]');
+  assert.equal(r.tree?._type, 'Module');
+  assert.equal(py.runPython('dict'), 42);
+  py.runPython('del dict, list, isinstance');
+});
