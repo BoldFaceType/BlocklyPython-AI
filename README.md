@@ -16,7 +16,7 @@
 - **Senior Architect Critique**: Advanced reasoning from `gemini-3-pro-preview` that scores your code for scalability and edge-case resilience.
 - **The Pathways System**: Curated lessons that track mastery using spaced repetition logic and cognitive load balancing.
 - **Mastery Dashboard**: Track your XP across Syntax, Logic, Algorithms, and Debugging skills.
-- **Flow Lines** *(1.1.0)*: solid grey arrows show **control flow** (run order); dashed, animated amber arrows show **data flow** from the block that defines a name to each block that uses it. Lines follow the grid with rounded corners. A legend sits bottom-left.
+- **Flow Lines** *(1.1.0)*: solid grey arrows show **control flow** (run order); dashed, animated amber arrows show **approximate data flow**: from the nearest block above that defines a name to each block that reads it. Quoted text, string/comment blocks, loop variables and function params are ignored; scopes and conditional definitions are not analysed yet (see AST roadmap step 2). Lines follow the grid with rounded corners. A legend sits bottom-left.
 - **AST View** *(1.1.0)*: the Code view has **Python | AST** tabs. The AST is parsed by Python's own `ast` module (via Pyodide) and shown as a foldable tree; `Store` = name assigned, `Load` = name read. Syntax errors show line and column. See [ADR 0001](docs/adr/0001-parse-ast-with-pyodide.md).
 
 ## 🛠️ How To Use
@@ -43,7 +43,7 @@ cd BlocklyPython-AI
 npm install
 echo "GEMINI_API_KEY=your-key" > .env.local
 npm run dev        # http://localhost:3000
-npm test           # type check (tsc --noEmit)
+npm test           # type check + unit tests (node --test, uses the pyodide npm package)
 npm run build      # production build
 ```
 
@@ -53,6 +53,9 @@ npm run build      # production build
 App.tsx                      state, block-to-code generation (string templates), toolbar wiring
 components/                  UI: Workspace, Block, Connectors (flow lines), CodeView (Python | AST), Toolbox, ...
 services/pyodideService.ts   loadPyodide, runPythonCode, parseToAst
+services/astParser.ts        AST script, run in an isolated namespace (Node-testable)
+utils/dataFlow.ts            approximate data-flow edges for the dashed lines
+tests/                       node:test unit tests
 services/geminiService.ts    AI Logic Insight / Architect Critique
 constants.ts                 block definitions, lessons, themes
 docs/adr/                    architecture decision records
@@ -107,6 +110,12 @@ The Pathways system is powered by a robust JSON-based schema defined in `types.t
   validation: { expectedOutput: '1\n2\n3\n4\n5' }
 }
 ```
+
+## 🔒 Deployment & Security Notes
+
+- **Do not deploy a build with a private Gemini key.** Vite inlines `GEMINI_API_KEY` into the browser bundle, so anyone can read it. Use a server-side proxy before any public deployment.
+- **AI responses are rendered as HTML without sanitizing** (`components/AiModal.tsx`). Sanitize (e.g. DOMPurify) before public deployment.
+- Use `npm ci` with the committed `package-lock.json` for reproducible installs.
 
 ## 📸 Screenshots
 

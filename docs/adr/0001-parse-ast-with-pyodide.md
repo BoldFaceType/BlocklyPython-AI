@@ -12,9 +12,12 @@ code-to-blocks import (step 4).
 
 ## Decision
 Parse the generated Python with CPython's own `ast` module running in Pyodide, which the app
-already loads to run code. `parseToAst()` in `services/pyodideService.ts` passes the source in
-as a Python global (never spliced into Python source), converts the tree to JSON, and returns
-either `{ tree }` or `{ error: { message, line, col } }`. `CodeView` gets a Python | AST tab.
+already loads to run code. `parseWithPyodide()` in `services/astParser.ts` runs the parse script in
+a fresh throwaway Python dict (so the learner's globals from Run are never read or overwritten),
+passes the source in as a value (never spliced into Python source), converts the tree to JSON,
+and returns either `{ tree }` or `{ error: { message, line, col } }`. `parseToAst()` in
+`services/pyodideService.ts` wraps it. `CodeView` gets a Python | AST tab. Covered by
+`tests/astParser.test.ts`.
 
 ## Alternatives considered
 - JS Python parsers (e.g. tree-sitter-python WASM, filbert, skulpt): new dependency, and the tree

@@ -6,7 +6,8 @@ All notable changes to this project will be documented in this file.
 ## [1.1.0] - 2026-12-12
 ### Added
 - **AST View**: Code view has Python | AST tabs. `parseToAst()` parses generated code with Python's `ast` module in Pyodide and shows a foldable tree with line numbers and Store/Load highlighting; syntax errors show line and column. Copy exports AST JSON. ([ADR 0001](docs/adr/0001-parse-ast-with-pyodide.md))
-- **Data-flow lines**: dashed, animated amber arrows from the block that defines a name (variable, for-loop var, def) to each block that uses it, labeled with the name. Legend at bottom-left; animation respects reduced motion.
+- **Data-flow lines (approximate)**: dashed, animated amber arrows from the nearest earlier block that defines a name (variable, for-loop var, def) to each block that reads it, labeled with the name. Ignores quoted text, string/comment blocks, loop vars and function params; no full scope analysis yet. Logic in `utils/dataFlow.ts`. Legend at bottom-left; animation respects reduced motion.
+- **Tests**: `npm test` now runs `tsc` plus `node --test` (AST isolation and data-flow cases); `pyodide` added as a devDependency; `package-lock.json` committed.
 - `docs/adr/` for architecture decisions; README sections for layout, data flow and AST roadmap; real screenshots.
 
 ### Changed
@@ -22,10 +23,14 @@ All notable changes to this project will be documented in this file.
 - **Light theme**: toolbar and AI modal surfaces use theme variables (`--surface`, `--surface-hover`); font `@import` moved to the top of the style block; dead `/index.css` link removed.
 - **Contrast**: green, amber and lime blocks darkened to -700 shades.
 
+### Security
+- AST parsing runs in an isolated Python namespace, so opening the AST tab never changes the learner's globals (`services/astParser.ts`).
+
 ### Known issues
 - Starting a lesson replaces the workspace without a confirm.
 - Empty inputs emit placeholder code (e.g. `def my_function(arg1, arg2):`).
 - Missing `GEMINI_API_KEY` stops the app from loading.
+- Vite inlines `GEMINI_API_KEY` into the client bundle, and AI responses render as unsanitized HTML: do not deploy publicly until both are fixed.
 - sky, cyan, emerald, teal and gray blocks still fail text contrast; LessonOverlay/LessonBrowser are not yet light-theme aware.
 
 ## [1.0.0] - 2024-05-24

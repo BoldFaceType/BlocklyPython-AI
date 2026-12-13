@@ -1,36 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { WorkspaceBlock } from '../types';
 import { BLOCKS } from '../constants';
+import { computeDataEdges } from '../utils/dataFlow';
 
 interface ConnectorsProps {
   blocks: WorkspaceBlock[];
 }
 
 interface DataLink { d: string; label: string; lx: number; ly: number; anchor: 'start' | 'end'; }
-
-// Which input on a block defines a name (variable = x, for i in ..., def f(...))
-const DEFINES: Record<string, string> = { variable: 'name', for_loop: 'var', function_def: 'name' };
-
-const children = (b: WorkspaceBlock): WorkspaceBlock[] => [
-  ...(Object.values(b.inputBlocks).filter(Boolean) as WorkspaceBlock[]),
-  ...Object.values(b.children).flat(),
-];
-
-// Names defined anywhere inside a top-level block (values the user typed, not placeholders)
-const collectDefs = (b: WorkspaceBlock, out: Set<string>) => {
-  const key = DEFINES[b.type];
-  const name = key && b.inputValues[key]?.trim();
-  if (name && /^[A-Za-z_]\w*$/.test(name)) out.add(name);
-  children(b).forEach(c => collectDefs(c, out));
-  return out;
-};
-
-// Text a block reads from (every input except the one that defines a name)
-const collectReads = (b: WorkspaceBlock, out: string[]) => {
-  Object.entries(b.inputValues).forEach(([k, v]) => { if (k !== DEFINES[b.type] && v) out.push(v); });
-  children(b).forEach(c => collectReads(c, out));
-  return out;
-};
 
 const GRID = 20;
 const snap = (v: number) => Math.round(v / GRID) * GRID;
@@ -111,28 +88,20 @@ export const Connectors: React.FC<ConnectorsProps> = ({ blocks }) => {
         }
     }
 
-    // Data flow: from the block that defines a name to each other block that reads it
-    const top = blocks.filter(b => b.x !== undefined && b.y !== undefined);
+    // Data flow (approximate, see utils/dataFlow.ts): nearest earlier definer -> reader
+    const byId = new Map<string, WorkspaceBlock>(blocks.map(b => [b.id, b] as [string, WorkspaceBlock]));
     const newLinks: DataLink[] = [];
-    top.forEach(src => {
-      const srcEl = document.getElementById(src.id);
-      if (!srcEl) return;
-      collectDefs(src, new Set()).forEach(name => {
-        const word = new RegExp(`\\b${name}\\b`);
-        top.forEach(dst => {
-          if (dst.id === src.id) return;
-          const dstEl = document.getElementById(dst.id);
-          if (!dstEl || !collectReads(dst, []).some(t => word.test(t))) return;
-          const rightward = (dst.x || 0) >= (src.x || 0);
-          const sx = (src.x || 0) + (rightward ? srcEl.offsetWidth : 0);
-          const ex = (dst.x || 0) + (rightward ? 0 : dstEl.offsetWidth);
-          const sy = (src.y || 0) + 20, ey = (dst.y || 0) + 20; // title row, clear of control arrows
-          const sy2 = snap(sy), ey2 = snap(ey);
-          newLinks.push({
-            d: dataPath(sx, sy2, ex, ey2),
-            label: name, lx: snap((sx + ex) / 2) + (rightward ? 4 : -4), ly: (sy2 + ey2) / 2, anchor: rightward ? 'start' : 'end',
-          });
-        });
+    computeDataEdges(blocks).forEach(({ srcId, dstId, name }) => {
+      const src = byId.get(srcId)!, dst = byId.get(dstId)!;
+      const srcEl = document.getElementById(srcId), dstEl = document.getElementById(dstId);
+      if (!srcEl || !dstEl) return;
+      const rightward = (dst.x || 0) >= (src.x || 0);
+      const sx = (src.x || 0) + (rightward ? srcEl.offsetWidth : 0);
+      const ex = (dst.x || 0) + (rightward ? 0 : dstEl.offsetWidth);
+      const sy = snap((src.y || 0) + 20), ey = snap((dst.y || 0) + 20); // title row, clear of control arrows
+      newLinks.push({
+        d: dataPath(sx, sy, ex, ey),
+        label: name, lx: snap((sx + ex) / 2) + (rightward ? 4 : -4), ly: (sy + ey) / 2, anchor: rightward ? 'start' : 'end',
       });
     });
 
@@ -193,7 +162,7 @@ export const FlowLegend: React.FC = () => (
     </span>
     <span className="flex items-center gap-2">
       <svg width="28" height="8"><line className="data-flow" x1="0" y1="4" x2="28" y2="4" stroke="var(--data-flow-color)" strokeWidth="2" strokeDasharray="6 6" /></svg>
-      Data flow (variable used)
+      Data flow (approx.: name used)
     </span>
   </div>
 );
